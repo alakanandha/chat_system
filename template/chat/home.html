@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chats</title>
+<style>
+body { 
+    margin:0; 
+    font-family:Arial; 
+    background:#f0f2f5;
+}
+.header {
+    background:#075e54;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative; /* required for absolute menu */
+    z-index:1000;
+}
+#menuBox {
+    display:none;
+    position:absolute;
+    top:50px;  /* below header */
+    right:15px;
+    background:white;
+    color:black;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3);
+    width:150px;
+    z-index:2000;
+}
+#menuBox a {
+    display:block;
+    padding:10px;
+    text-decoration:none;
+    color:black;
+}
+
+#menuBox a:hover {
+    background:#eee;
+}
+.user {
+    background:white;
+    padding:12px;
+    border-bottom:1px solid #ddd;
+}
+.user:hover { background:#eee; }
+
+.bottom {
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:white;
+    display:flex;
+    justify-content:space-around;
+    border-top:1px solid #ccc;
+    padding:10px;
+}
+
+a { text-decoration:none; color:black; }
+
+.section {
+    padding:5px 10px;
+    font-size:13px;
+    color:#555;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <b>ChatSystem</b>
+    <span id="menuBtn" style="font-size:22px; cursor:pointer;">⋮</span>
+    <div id="menuBox">
+        <a href="{% url 'profile' %}">👤 Profile</a>
+        <a href="{% url 'create_group' %}">👥 New Group</a>
+        <a href="{% url 'logout' %}">🔒 Logout</a>
+    </div>
+</div>
+
+<div class="section">Recent Chats</div>
+
+{% for chat in recent_chats %}
+<a href="{% url 'room' chat.room_id %}">
+    <div class="user">
+    <b>
+    {% if chat.is_group %}
+        👥 {{ chat.name }}
+    {% else %}
+        {{ chat.name }}
+    {% endif %}
+</b>
+
+    </div>
+</a>
+{% empty %}
+<p>No chats yet</p>
+{% endfor %}
+
+<h4>All Users</h4>
+{% for user in users %}
+<a href="{% url 'start_chat' user.id %}">
+    <div class="user">
+        {{ user.username }}
+    </div>
+</a>
+{% empty %}
+<p>No users</p>
+{% endfor %}
+
+<div class="bottom">
+    <span onclick="location.href='{% url 'home' %}'" style="cursor:pointer;">💬 Chats</span>
+    <div style="display:flex; justify-content:space-between; padding:10px;">
+        <span onclick="location.href='{% url 'groups' %}'" style="cursor:pointer;">
+            👥 Groups
+        </span>
+        
+    </div>
+    <span>📞 Calls</span>
+</div>
+
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const menuBox = document.getElementById("menuBox");
+menuBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    menuBox.style.display = menuBox.style.display==="block" ? "none" : "block";
+});
+menuBox.addEventListener("click", function(e){
+    e.stopPropagation();
+});
+document.addEventListener("click", function(e){
+    if(!e.target.closest("#menuBox") && !e.target.closest("#menuBtn")){
+        menuBox.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>

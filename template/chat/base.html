@@ -1,0 +1,94 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}ChatSystem{% endblock %}</title>
+    <style>
+        body { 
+            margin:0; 
+            font-family:Arial; 
+            background:#f0f2f5;
+        }
+        .header {
+            background:#075e54;
+            color:white;
+            padding:15px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            position:relative;
+            z-index:1000;
+        }
+        #menuBox {
+            display:none;
+            position:absolute;
+            top:50px;
+            right:15px;
+            background:white;
+            color:black;
+            border-radius:8px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.3);
+            width:150px;
+            z-index:2000;
+        }
+        #menuBox a {
+            display:block;
+            padding:10px;
+            text-decoration:none;
+            color:black;
+        }
+        #menuBox a:hover { background:#eee; }
+        .footer {
+            position:fixed;
+            bottom:0;
+            width:100%;
+            background:white;
+            display:flex;
+            justify-content:space-around;
+            border-top:1px solid #ccc;
+            padding:10px;
+            z-index:100;
+        }
+        a { text-decoration:none; color:black; }
+    </style>
+</head>
+<body>
+
+
+<div class="header">
+    <b>ChatSystem</b>
+    <span id="menuBtn" style="font-size:22px; cursor:pointer;">⋮</span>
+    <div id="menuBox">
+        <a href="{% url 'profile' %}">👤 Profile</a>
+        <a href="{% url 'create_group' %}">👥 New Group</a>
+        <a href="{% url 'logout' %}">🚪 Logout</a>
+    </div>
+</div>
+<div style="padding-bottom:60px;">
+    {% block content %}
+    {% endblock %}
+</div>
+<div class="footer">
+    <span onclick="location.href='{% url 'home' %}'" style="cursor:pointer;">💬 Chats</span>
+    <span onclick="location.href='{% url 'groups' %}'" style="cursor:pointer;">👥 Groups</span>
+    <span>📞 Calls</span>
+</div>
+<script>
+const menuBtn = document.getElementById("menuBtn");
+const menuBox = document.getElementById("menuBox");
+menuBtn.addEventListener("click", function(e){
+    e.stopPropagation();
+    menuBox.style.display = menuBox.style.display === "block" ? "none" : "block";
+});
+menuBox.addEventListener("click", function(e){
+    e.stopPropagation();
+});
+document.addEventListener("click", function(e){
+    if(!e.target.closest("#menuBox") && !e.target.closest("#menuBtn")){
+        menuBox.style.display = "none";
+    }
+});
+</script>
+
+</body>
+</html>

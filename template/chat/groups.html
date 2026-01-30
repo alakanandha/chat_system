@@ -1,0 +1,43 @@
+{% extends 'chat/base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Groups</title>
+    <style>
+        body { font-family: Arial; background:#ece5dd; margin:0; }
+        .header {
+            background:#075e54;
+            color:white;
+            padding:12px;
+            display:flex;
+            justify-content:space-between;
+        }
+        .group {
+            background:white;
+            margin:10px;
+            padding:12px;
+            border-radius:8px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <b>👥 My Groups</b>
+    <button onclick="location.href='{% url 'create_group' %}'">Add Group➕</button>
+</div>
+
+{% for group in groups %}
+    <div class="group" onclick="location.href='{% url 'room' group.id %}'">
+        <b>{{ group.name }}</b><br>
+        <small>{{ group.users.count }} members</small>
+    </div>
+{% empty %}
+    <p style="padding:10px;">No groups yet</p>
+{% endfor %}
+
+</body>
+</html>
+{% endblock %}

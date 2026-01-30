@@ -1,0 +1,38 @@
+body {
+    font-family: Arial;
+    background: #c8c4c4;
+}
+.container {
+    width: 300px;
+    margin: 100px auto;
+    background: white;
+    padding: 40px;
+    border-radius: 5px;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+}
+button {
+    width: 108%;
+   
+    padding: 20px;
+    background: #2a6f2c;
+    color: white;
+    border: none;
+}
+.navbar {
+    background: #333;
+    color: white;
+    padding: 10px;
+}
+.navbar a {
+    color: white;
+    float: right;
+}
+.room {
+    background: white;
+    padding: 10px;
+    margin: 10px 0;
+}

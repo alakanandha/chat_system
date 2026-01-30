@@ -1,0 +1,275 @@
+{% extends 'chat/base.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ room.name }}</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #ece5dd;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #075e54;
+            color: white;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        
+        .chat-box {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .date {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .msg {
+            max-width: 70%;
+            padding: 8px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            clear: both;
+            word-wrap: break-word;
+        }
+
+        .sent {
+            background: #dcf8c6;
+            float: right;
+        }
+
+        .received {
+            background: white;
+            float: left;
+        }
+
+        .time {
+            font-size: 10px;
+            color: #555;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        
+        .chat-input {
+            background: #f0f0f0;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .icon {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .chat-input input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: #075e54;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+    
+        .emoji-box {
+            position: absolute;
+            bottom: 50px;
+            left: 10px;
+            background: white;
+            border-radius: 10px;
+            padding: 8px;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .emoji {
+            font-size: 20px;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+      
+        .msg img {
+            display: block;
+            margin-top: 4px;
+            border-radius: 8px;
+            max-width: 200px;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+{% load tz %} 
+
+<div class="header" style="background:#075e54; color:white; display:flex; align-items:center; justify-content:space-between; padding:12px; border-bottom:1px solid #ccc;">
+    
+    <div style="font-weight:bold;">
+        {% if room.is_group %}
+            <a href="{% url 'group_info' room.id %}" style="color:white; text-decoration:none;">
+                {{ room.name }}
+            </a>
+        {% else %}
+            {% for user in room.users.all %}
+                {% if user != request.user %}
+                    {{ user.username }}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="chat-box" id="chat-box" style="
+    padding:12px;
+    margin-bottom:70px; /* space for input above footer */
+    background:#ece5dd;
+    max-height:calc(100vh - 150px);
+    overflow-y:auto;
+    border-radius:10px;
+">
+    {% for date, msgs in grouped_messages.items %}
+        <div class="date" style="text-align:center; font-size:12px; color:#555; margin:10px 0;">{{ date|date:"F d, Y" }}</div>
+        {% for msg in msgs %}
+            <div class="msg {% if msg.sender == request.user %}sent{% else %}received{% endif %}" style="
+                max-width:70%;
+                padding:8px 12px;
+                margin:6px 0;
+                border-radius:10px;
+                clear:both;
+                word-wrap:break-word;
+                background:{% if msg.sender == request.user %}#dcf8c6{% else %}white{% endif %};
+                float:{% if msg.sender == request.user %}right{% else %}left{% endif %};
+            ">
+                {% if room.is_group and msg.sender != request.user %}
+                    <div style="font-size:11px; font-weight:bold; color:#075e54;">{{ msg.sender.username }}</div>
+                {% endif %}
+
+                {% if msg.content %}
+                    <div>{{ msg.content }}</div>
+                {% endif %}
+
+                {% if msg.file %}
+                    {% if msg.is_image %}
+                        <img src="{{ msg.file.url }}" style="max-width:200px; border-radius:8px; margin-top:4px;">
+                    {% else %}
+                        <a href="{{ msg.file.url }}" target="_blank">📎 {{ msg.file.name }}</a>
+                    {% endif %}
+                {% endif %}
+
+                <div class="time" style="font-size:10px; color:#555; text-align:right; margin-top:4px;">
+                    {{ msg.timestamp|time:"h:i A" }}
+                    {% if msg.sender == request.user %}
+                        <span style="margin-left:4px; font-size:11px;">
+                            {% if room.is_group %}
+                                {% if msg.read_by.count == room.users.count|add:"-1" %}✔✔{% else %}✔{% endif %}
+                            {% else %}
+                                {% if msg.read_by.count >= 1 %}✔✔{% else %}✔{% endif %}
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+
+<form method="POST" enctype="multipart/form-data" class="chat-input" style="
+    position:fixed;
+    bottom:60px; /* above footer */
+    left:0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px;
+    background:white;
+    border-top:1px solid #ccc;
+">
+    {% csrf_token %}
+
+    
+    <span class="icon" onclick="toggleEmoji()">😊</span>
+
+    <span class="icon" onclick="document.getElementById('fileInput').click()">📎</span>
+    <input type="file" name="file" id="fileInput" hidden>
+
+    <input type="text" name="message" id="messageInput" placeholder="Type a message..." required style="
+        flex:1;
+        padding:10px;
+        border-radius:20px;
+        border:none;
+        outline:none;
+    ">
+    <button type="submit" style="
+        background:#075e54;
+        color:white;
+        border:none;
+        border-radius:50%;
+        padding:10px 14px;
+        cursor:pointer;
+    ">➤</button>
+
+    
+    <div class="emoji-box" id="emojiBox" style="
+        position:absolute;
+        bottom:50px;
+        left:10px;
+        background:white;
+        border-radius:10px;
+        padding:8px;
+        display:none;
+        box-shadow:0 2px 8px rgba(0,0,0,0.2);
+        z-index:1000;
+    ">
+        <span class="emoji" onclick="addEmoji('😀')">😀</span>
+        <span class="emoji" onclick="addEmoji('😂')">😂</span>
+        <span class="emoji" onclick="addEmoji('😍')">😍</span>
+        <span class="emoji" onclick="addEmoji('😢')">😢</span>
+        <span class="emoji" onclick="addEmoji('👍')">👍</span>
+        <span class="emoji" onclick="addEmoji('🙏')">🙏</span>
+        <span class="emoji" onclick="addEmoji('❤️')">❤️</span>
+    </div>
+</form>
+
+<script>
+
+const chatBox = document.getElementById("chat-box");
+chatBox.scrollTop = chatBox.scrollHeight;
+function toggleEmoji() {
+    const box = document.getElementById("emojiBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+}
+function addEmoji(emoji) {
+    document.getElementById("messageInput").value += emoji;
+}
+</script>
+
+{% endblock %}
